@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "devops-agent"
+version = "0.1.0"
+description = "Autonomous DevOps/SRE agent prototype on Russian LLMs (intermediate increment)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Aslanov Ivan Dmitrievich", email = "ivprog@users.noreply.github.com" },
+]
+keywords = ["devops", "sre", "llm", "gigachat", "yandexgpt", "kubernetes", "on-prem"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.34,<1.0",
+    "pydantic>=2.10,<3.0",
+    "httpx>=0.28,<1.0",
+    "typer>=0.15,<1.0",
+    "PyYAML>=6.0,<7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9.0",
+    "pytest-asyncio>=0.25,<1.0",
+    "pytest-cov>=6.0,<7.0",
+    "ruff>=0.9,<1.0",
+    "mypy>=1.14,<2.0",
+    "types-PyYAML>=6.0",
+]
+postgres = [
+    "psycopg[binary]>=3.2,<4.0",
+    "pgvector>=0.3,<1.0",
+]
+
+[project.scripts]
+devops-agent = "devops_agent.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/devops_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# RUF001–RUF003: кириллица в строках/докстрингах — это осознанное решение проекта;
+# UP042: str-Enum использован намеренно ради совместимости с Python 3.11.
+ignore = ["B008", "RUF001", "RUF002", "RUF003", "UP042"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["yaml", "psycopg", "psycopg.*", "pgvector", "pgvector.*"]
+ignore_missing_imports = true
