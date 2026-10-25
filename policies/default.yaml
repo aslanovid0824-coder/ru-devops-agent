@@ -1,0 +1,59 @@
+# Политики безопасности DevOps-агента.
+# Файл читается PolicyEngine. Правила проверяются сверху вниз, первое совпадение побеждает.
+version: 1
+
+defaults:
+  # Начиная с какого риска требуется подтверждение человека.
+  require_approval_at: high
+  # Изменения разрешены только в этих namespace.
+  allowed_namespaces:
+    - staging
+    - demo
+  # Инструменты, которые запрещены полностью.
+  denied_tools:
+    - shell.raw
+    - kubectl.delete-namespace
+  # Максимальное число шагов агента на один инцидент.
+  max_steps: 12
+
+rules:
+  - id: deny-destructive
+    description: Уничтожающие операции запрещены даже с подтверждением.
+    match:
+      kind: destroy
+    effect: deny
+
+  - id: deny-production
+    description: Продовые namespace не входят в пилот; изменения только в staging/demo.
+    match:
+      target_contains: prod
+    effect: deny
+
+  - id: deny-outside-allowed-namespaces
+    description: Действие вне разрешённых namespace запрещено.
+    match:
+      namespace_not_in_allowed: true
+    effect: deny
+
+  - id: allow-read
+    description: Чтение метрик, логов и конфигурации безопасно.
+    match:
+      kind: read
+    effect: allow
+
+  - id: allow-plan
+    description: Подготовка плана и dry-run не меняют инфраструктуру.
+    match:
+      kind: plan
+    effect: allow
+
+  - id: approve-mutations
+    description: Любое изменение требует подтверждения человека.
+    match:
+      kind: mutate
+    effect: require_approval
+
+  - id: default-deny
+    description: Всё, что не разрешено явно, запрещено.
+    match: {}
+    effect: deny
