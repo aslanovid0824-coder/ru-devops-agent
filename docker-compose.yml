@@ -1,0 +1,36 @@
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ru-devops-agent:0.1.0
+    ports:
+      - "8000:8000"
+    environment:
+      DEVOPS_AGENT_LLM_PROVIDER: demo
+      DEVOPS_AGENT_POLICY_PATH: /app/policies/default.yaml
+      DEVOPS_AGENT_AUDIT_PATH: /app/data/audit.jsonl
+      DEVOPS_AGENT_ALLOWED_NAMESPACES: staging,demo
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    profiles: ["rag"]
+    environment:
+      POSTGRES_DB: devops_agent
+      POSTGRES_USER: devops
+      POSTGRES_PASSWORD: devops
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devops -d devops_agent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:
