@@ -1,0 +1,12 @@
+{
+  "title": "Pipeline упал на этапе интеграционных тестов",
+  "service": "orders-api",
+  "namespace": "demo",
+  "severity": "warning",
+  "description": "Pipeline #2048 завершился со статусом failed на job integration-tests. Требуется получить лог job'а и классифицировать причину.",
+  "labels": {
+    "pipeline_id": "2048",
+    "job_id": "11731",
+    "source": "gitlab"
+  }
+}
