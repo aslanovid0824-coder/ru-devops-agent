@@ -1,0 +1,12 @@
+{
+  "title": "Рост ошибок 5xx после выката payments-api",
+  "service": "payments-api",
+  "namespace": "staging",
+  "severity": "critical",
+  "description": "После rollout доля ответов 5xx выросла до 18%, p95 latency — 2,4 с. Часть pod'ов не проходит readiness probe.",
+  "labels": {
+    "pipeline_id": "1042",
+    "environment": "staging",
+    "source": "alertmanager"
+  }
+}
