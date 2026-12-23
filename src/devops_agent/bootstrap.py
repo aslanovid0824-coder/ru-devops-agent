@@ -18,6 +18,7 @@ from devops_agent.audit.log import AuditLog
 from devops_agent.config import Settings
 from devops_agent.llm.base import LLMClient
 from devops_agent.llm.gigachat import GigaChatClient
+from devops_agent.llm.local import LocalLLMClient
 from devops_agent.llm.mock import MockLLMClient
 from devops_agent.llm.yandex import YandexGPTClient
 from devops_agent.orchestrator.agent import DevOpsAgent
@@ -77,6 +78,13 @@ def build_llm(settings: Settings) -> LLMClient:
             settings.yandex_folder_id,
             model=settings.yandex_model,
         )
+    if provider in {"local", "ollama", "vllm", "llamacpp", "lmstudio", "openai-compatible"}:
+        return LocalLLMClient(
+            settings.local_llm_base_url,
+            settings.local_llm_model,
+            api_key=settings.local_llm_api_key,
+            timeout=float(settings.local_llm_timeout_seconds),
+        )
     if provider == "auto":
         if settings.gigachat_client_id and settings.gigachat_client_secret:
             return GigaChatClient(
@@ -90,6 +98,13 @@ def build_llm(settings: Settings) -> LLMClient:
                 settings.yandex_api_key,
                 settings.yandex_folder_id,
                 model=settings.yandex_model,
+            )
+        if settings.local_llm_model:
+            return LocalLLMClient(
+                settings.local_llm_base_url,
+                settings.local_llm_model,
+                api_key=settings.local_llm_api_key,
+                timeout=float(settings.local_llm_timeout_seconds),
             )
         return MockLLMClient()
     raise ValueError(f"unsupported LLM provider: {settings.llm_provider!r}")

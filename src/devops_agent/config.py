@@ -48,6 +48,10 @@ class Settings:
     yandex_api_key: str = ""
     yandex_folder_id: str = ""
     yandex_model: str = "yandexgpt-5-pro"
+    local_llm_base_url: str = "http://localhost:11434/v1"
+    local_llm_model: str = ""
+    local_llm_api_key: str = ""
+    local_llm_timeout_seconds: int = 120
     kubernetes_api_url: str = ""
     kubernetes_token: str = ""
     kubernetes_verify: bool = True
@@ -83,6 +87,10 @@ class Settings:
             yandex_api_key=_env("YANDEX_API_KEY"),
             yandex_folder_id=_env("YANDEX_FOLDER_ID"),
             yandex_model=_env("YANDEX_MODEL", "yandexgpt-5-pro"),
+            local_llm_base_url=_env("LOCAL_LLM_BASE_URL", "http://localhost:11434/v1"),
+            local_llm_model=_env("LOCAL_LLM_MODEL"),
+            local_llm_api_key=_env("LOCAL_LLM_API_KEY"),
+            local_llm_timeout_seconds=_env_int("LOCAL_LLM_TIMEOUT_SECONDS", 120),
             kubernetes_api_url=_env("KUBERNETES_API_URL"),
             kubernetes_token=_env("KUBERNETES_TOKEN"),
             kubernetes_verify=_env_bool("KUBERNETES_VERIFY", True),
